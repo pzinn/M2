@@ -191,9 +191,7 @@ readeval4(file:TokenFile,printout:bool,dictionary:Dictionary,returnLastvalue:boo
 					)
 				   else nothing;
 				   lastvalue = evalexcept(f);	  -- run it
-				   if lastvalue == endInput then (
-					return nullE;
-					);
+				   if lastvalue == endInput then return nullE;
 				   when lastvalue is err:Error do (
 					if err.message == returnMessage
 					|| err.message == continueMessage || err.message == continueMessageWithArg 

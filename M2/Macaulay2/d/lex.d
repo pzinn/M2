@@ -84,13 +84,8 @@ export install(name:string,word:Word):Word := (
      node.word = word;
      word);
 
--- setLastError defined in actors5.d
-dummysetLastError(position:Position, message:Expr):void := nothing;
-export setLastErrorpointer := dummysetLastError;
-
 makeLexError(position:Position, message:string):void := (
     printErrorMessage(position, message);
-    setLastErrorpointer(position, toExpr(message));
     empty(tokenbuf));
 
 newPosition(file:PosFile, line:ushort, column:ushort):Position := Position(
