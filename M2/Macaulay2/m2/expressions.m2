@@ -1176,6 +1176,15 @@ texMath VectorExpression := v -> (
     )
 
 -----------------------------------------------------------------------------
+print =  x -> (
+    f := lookup({topLevelMode, print}, class x);
+    if f === null then << net x << endl -- default
+    else f x;)
+errorPrint = x -> (
+    f := lookup({topLevelMode, errorPrint}, class x);
+    if f === null then stderr << net x << endl << flush -- default
+    else f x;)
+-----------------------------------------------------------------------------
 
 File << Thing := File => (o,x) -> printString(o,net x)
 

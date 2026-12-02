@@ -61,9 +61,7 @@ Nothing#{WebApp,Print} = identity
 
 webAppPrintFlag = false
 
-timelimit := (t,f) -> (alarm t; r := f(); alarm 0; r)
-
-(modes print)#WebApp = printFunc := x -> (
+printFunc := Thing#{WebApp,print} = x -> (
     backupFlag := webAppPrintFlag;
     webAppPrintFlag = true;
     y := try html if shortMode then short x else x;  -- we compute the html now (in case it produces an error)
@@ -72,14 +70,9 @@ timelimit := (t,f) -> (alarm t; r := f(); alarm 0; r)
     << webAppHtmlTag | y | webAppEndTag << endl;
     )
 
-(modes errorPrint)#WebApp = err -> (
-    s := shortMode; shortMode = false;
-    printFunc err; -- TODO better?
-    shortMode = s;
-    )
-
-
 on := () -> concatenate(webAppPromptTag,interpreterDepth:"o", toString lineNumber,webAppEndTag)
+
+timelimit := (t,f) -> (alarm t; r := f(); alarm 0; r)
 
 Thing#{WebApp,Print} = x -> (
     << endl << on() | " = ";
@@ -104,6 +97,12 @@ Thing#{WebApp,Print} = x -> (
 
 InexactNumber#{WebApp,Print} = x ->  withFullPrecision ( () -> Thing#{WebApp,Print} x )
 
+Thing#{WebApp,errorPrint} = err -> (
+    s := shortMode; shortMode = false;
+    printFunc err; -- TODO better?
+    shortMode = s;
+    )
+
 -- afterprint
 
 htmlAfterPrint :=  x -> (
@@ -127,8 +126,12 @@ Thing#{WebApp,AfterNoPrint} = x -> (
 
 removeWebAppTags = s -> if s === null then null else replace(webAppTagsRegex,"😀",s);
 if topLevelMode === WebApp then (
-    extractStr := x -> concatenate apply(x,y -> if instance(y,Hypertext) then extractStr y else if instance(y,String) then y);
+    -- the show/edit hack
+    show URL := url -> ANCHOR { "href" => htmlLiteral url#0, "Opening "|url#0, "class" => "auto" };
+    editMethod String := f -> show URL("#editor:"|f); -- make it more agnostic? e.g. #editor after
+    editMethod FilePosition := editMethod @@ toURL; -- shouldn't that always be the case?
     -- the help hack: on this branch, help is compiled in WebApp mode as well
+    extractStr := x -> concatenate apply(x,y -> if instance(y,Hypertext) then extractStr y else if instance(y,String) then y);
     processExtra := x -> (
 	xx := extractStr x;
 	if #xx == 0 or first xx =!= webAppCellTag then return x;
@@ -137,9 +140,6 @@ if topLevelMode === WebApp then (
     processExamplesLoop ExampleItem := processExtra @@ (lookup(processExamplesLoop,ExampleItem));
     -- the help hack 2 (incidentally, this regex is safer than in standard mode)
     M2outputRE      = "(?="|webAppCellTag|")";
-    -- the edit hack
-    editMethod String := f -> show URL("#editor:"|f); -- make it more agnostic? e.g. #editor after
-    editMethod FilePosition := editMethod @@ toURL; -- shouldn't that always be the case?
     -- redefine htmlLiteral to exclude codes
     -- except it should sometimes allow them...
     htmlLiteral0 := htmlLiteral;
@@ -161,7 +161,6 @@ addEndFunction(()-> (if topLevelMode===WebApp then << webAppCellEndTag << webApp
 
 -- show
 --(modes(lookup(show,URL)))#WebApp = url -> (<< webAppUrlTag | url#0 | webAppEndTag;);
-(modes(lookup(show,URL)))#WebApp = url -> ANCHOR { "href" => htmlLiteral url#0, "Opening "|url#0, "class" => "auto" }
 
 -- the html hack
 -- basic idea: anything that sits on a single line doesn't require extensible KaTeX delimiters -> just HTML it

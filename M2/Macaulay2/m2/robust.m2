@@ -111,9 +111,23 @@ Thing#{Standard,Print} = x -> (
      printWidth = save;
      )
 
------------------------------------------------------------------------------
-print =  mode ( x -> (<< x << endl;) )
-errorPrint = mode ( x -> (stderr << x << endl << flush;) )
+Thing#{Standard,Print} = x -> (
+     oprompt := concatenate(interpreterDepth:"o", toString lineNumber, " = ");
+     save := printWidth;
+     if printWidth != 0 then printWidth = printWidth - #oprompt;
+     z := robustNet x;
+     wrapper := lookup(global Wrap,class x);
+     if wrapper =!= null then (
+	  fun := () -> z = wrapper z;
+	  try timelimit(printingTimeLimit, fun)
+	  else (
+	       alarm 0;
+	       global debugError <- fun;
+	       stderr << "--error or time limit reached in applying Wrap method to output; type 'debugError()' to see it" << endl << endl);
+	  );
+     << endl << oprompt << z << endl;
+     printWidth = save;
+     )
 -----------------------------------------------------------------------------
 processError = x -> (
 	if instance(x,VisibleList) or instance(x,Hypertext) or instance(x,Holder) then x=apply(x,processError);
