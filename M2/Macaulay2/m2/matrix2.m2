@@ -4,6 +4,7 @@ needs "gb.m2"
 -- TODO: needs "genmat.m2" but would introduce a cycle
 needs "matrix1.m2"
 needs "quotring.m2"
+needs "freealgebras.m2"
 
 pivots = method()
 
@@ -604,6 +605,8 @@ homogenize(Vector, RingElement) := Vector => (f,v) -> (
      p := homogenize(f#0,v);
      new target p from {p})
 
+isWordAlgebra := R -> class R === FreeAlgebra or class R === FreeAlgebraQuotient
+
 listOfVars := method()
 listOfVars(Ring,Thing) := (R,x) -> error("expected 'Variables=>' argument to be a List, Sequence, integer, or RingElement")
 listOfVars(Ring,Nothing) := (R,x) -> toList(0 .. numgens R-1)
@@ -618,6 +621,8 @@ listOfVars(Ring,List) := (R,x) -> (
      n := if R.?numallvars then R.numallvars else numgens R;
      if any(vrs, i -> i < 0 or i >= n) then error "variable index out of range";
      if #unique vrs != #vrs then error "expected distinct variables";
+     if isWordAlgebra R and #vrs != numgens R
+     then error "'Variables' must select all generators of a free algebra or its quotient";
      vrs)
 listOfVars(Ring,Sequence) := (R,x) -> listOfVars(R,toList x)
 listOfVars(Ring,ZZ) :=
@@ -630,8 +635,9 @@ coefficients(Matrix) := o -> (f) -> (
      R := ring f;
      vrs := listOfVars(R,o.Variables);
      K := o.CoefficientRing;
-     if K === null then K = if class R === PolynomialRing and isCommutative R
-	  and (o.Variables === null or sort vrs === listOfVars(R,null)) then coefficientRing R else R;
+     if K === null then K = if isWordAlgebra R or (
+	  class R === PolynomialRing and isCommutative R
+	  and (o.Variables === null or sort vrs === listOfVars(R,null))) then coefficientRing R else R;
      if K =!= R and (not instance(K, Ring) or K =!= coefficientRing R)
      then error "expected 'CoefficientRing' to be the input ring or its immediate coefficient ring";
      rawmonoms := if o.Monomials === null then rawMonomials(vrs,raw f) else (

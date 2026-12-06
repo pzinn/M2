@@ -453,7 +453,7 @@ TEST ///
   M6 = M3 | M3
   assert(monomials M6 == monomials M3)
   mons = monomials M6
-  (mon,cf) = coefficients M6
+  (mon,cf) = coefficients(M6,CoefficientRing=>R)
   assert(mon*cf == M6)
   assert(mons == monomials mons)
 
@@ -462,9 +462,38 @@ TEST ///
   M6 = M3 | M3
   assert(monomials M6 == monomials M3)
   mons = monomials M6
-  (mon,cf) = coefficients M6
+  (mon,cf) = coefficients(M6,CoefficientRing=>R)
   assert(mon*cf == M6)
   assert(mons == monomials mons)
+///
+
+TEST ///
+  -- Coefficients are scalars, while monomials retain their words and order.
+  R = QQ<|x,y|>;
+  f = (1/3)*x;
+  (M,C) = coefficients f;
+  assert(ring M === R and ring C === QQ and denominator C_(0,0) == 3);
+  assert(M*C === matrix f);
+
+  g = 2*x*y + 3*y*x;
+  (M,C) = coefficients(g,Variables=>{y,x},Monomials=>{y*x,1_R,x*y});
+  assert(entries M == {{y*x,1_R,x*y}} and entries C == {{3},{0},{2}});
+  assert(ring C === QQ);
+  assert try (coefficients(g,Variables=>x); false) else true;
+  assert try (monomials(g,Variables=>{}); false) else true;
+
+  S = R/ideal(x^2);
+  h = (1/3)*S_1;
+  (M,C) = coefficients h;
+  assert(ring M === S and ring C === QQ and entries C == {{1/3}});
+  assert(M*C === matrix h);
+  assert try (coefficients(h,Variables=>{1}); false) else true;
+  C = last coefficients(0_S);
+  assert(ring C === QQ and numRows C == 0 and numColumns C == 1);
+
+  A = QQ[t];
+  T = A<|u|>;
+  assert(last coefficients((t+1)*u) === matrix{{t+1}});
 ///
 
 TEST ///
@@ -551,9 +580,9 @@ TEST ///
 
   -- coefficients works over free algebras
   coefficients(a^3)
-  elapsedTime (monoms, cfs) = coefficients(J, Monomials => monomials J);
+  elapsedTime (monoms, cfs) = coefficients(J, Monomials=>monomials J, CoefficientRing=>R);
   assert(monoms * cfs == J)  
-  elapsedTime (monoms, cfs) = coefficients(J);
+  elapsedTime (monoms, cfs) = coefficients(J, CoefficientRing=>R);
   assert(monoms * cfs == J)  
 
   -- monomials, coefficients, over quotients of free algebras.
@@ -565,9 +594,9 @@ TEST ///
   assert(sub(J, A) == 0)
   M = matrix"ab-ba,ac-ba,aca-bab-a3"
   monomials M 
-  elapsedTime (monoms, cfs) = coefficients(M, Monomials => monomials M);
+  elapsedTime (monoms, cfs) = coefficients(M, Monomials=>monomials M, CoefficientRing=>A);
   assert(monoms * cfs == M)  
-  elapsedTime (monoms, cfs) = coefficients M;
+  elapsedTime (monoms, cfs) = coefficients(M, CoefficientRing=>A);
   assert(monoms * cfs == M)  
 
   sub(M, R) -- TODO: should lift monomials as in the commutative case

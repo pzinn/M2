@@ -513,7 +513,7 @@ leftMultiplicationMap(RingElement,List,List) := (f,fromBasis,toBasis) -> (
       retVal
    )
    else (
-      retVal = sub(last coefficients(f*(matrix{fromBasis}),Monomials=>toBasis), R);
+      retVal = last coefficients(f*(matrix{fromBasis}),Monomials=>toBasis,CoefficientRing=>R);
       retVal
    )
 )
@@ -554,7 +554,7 @@ rightMultiplicationMap(RingElement,List,List) := (f,fromBasis,toBasis) -> (
       retVal
    )
    else (
-      retVal = sub(last coefficients((matrix{fromBasis})*f, Monomials=>toBasis), R);
+      retVal = last coefficients((matrix{fromBasis})*f,Monomials=>toBasis,CoefficientRing=>R);
       retVal
    )
 )
@@ -601,7 +601,7 @@ findNormalComplements = (f,x) -> (
    basisX := ncBasis(degree x,B);
    fromBasis := flatten entries basisX;
    toBasis := flatten entries ncBasis(degree f + degree x,B);
-   coords := g -> sub(last coefficients(g,Monomials=>toBasis), kk);
+   coords := g -> last coefficients(g,Monomials=>toBasis,CoefficientRing=>kk);
    rightMult := rightMultiplicationMap(f,fromBasis,toBasis);
    fxCoords := coords fx;
    forward := fxCoords // rightMult;
@@ -1035,8 +1035,7 @@ homogDual Ideal := I -> (
       then error "Expected a pure ideal.";
    A := I.ring;
    bas := ncBasis(d,A);
-   mat := transpose last coefficients(gens I,Monomials=>flatten entries bas);
-   mat = sub(mat, coefficientRing A);
+   mat := transpose last coefficients(gens I,Monomials=>flatten entries bas,CoefficientRing=>coefficientRing A);
    dualGens := bas*(gens ker mat);
    if dualGens == 0 then ideal {0_A} else ideal flatten entries dualGens
 )
@@ -1487,8 +1486,8 @@ rightKernel Matrix := opts -> M -> (
    mkerGens := phi I + sum apply(gensAVars, v -> kerGens*v);
    mkerGensGB := NCGB(mkerGens,opts#DegreeLimit, Strategy => opts#Strategy);
    minKerGens := compress NCReductionTwoSided(gens kerGens,mkerGensGB);
-   (minKerMons, minKerCoeffs) := coefficients minKerGens;
-   linIndepKer := mingens image sub(minKerCoeffs,coefficientRing A);
+   (minKerMons, minKerCoeffs) := coefficients(minKerGens,CoefficientRing=>coefficientRing A);
+   linIndepKer := mingens image minKerCoeffs;
    linIndepKerGens := flatten entries (minKerMons*linIndepKer);
    ident := id_(AA^(numcols M));
    identColHash := hashTable apply(numcols M, i -> (colVars_i,ident_{i}));
@@ -1536,7 +1535,8 @@ superpotential FreeAlgebraQuotient := opts -> B -> (
    
    -- project the basis of the tensor algebra to the koszul dual to get a coefficient from the top form
    -- and take the sum of the basis with these coeffs as the superpotential
-   first flatten entries (bigBasis * (transpose sub(last coefficients(phi bigBasis, Monomials=>topForm),kk)))
+   C := last coefficients(phi bigBasis,Monomials=>topForm,CoefficientRing=>kk);
+   first flatten entries (bigBasis * transpose C)
 )
 
 --- B = k[x,y,z] 
@@ -1574,7 +1574,8 @@ splitElement RingElement := f -> (
    d := first degree f;
    basis1 := flatten entries ncBasis(1,A);
    basisrest := flatten entries ncBasis(d-1,A);
-   matrix apply(basis1, x -> apply(basisrest, m -> sub(first flatten entries last coefficients(f,Monomials=>matrix {{x*m}}),kk)))
+   matrix apply(basis1, x -> apply(basisrest, m ->
+       (last coefficients(f,Monomials=>{x*m},CoefficientRing=>kk))_(0,0)))
 )
 
 nakayamaAut = method(Options => options superpotential)
@@ -1638,7 +1639,7 @@ derivationQuotientIdeal (RingElement, ZZ) := (w,n) -> (
    diffs := apply(nBasis, m -> leftDiff(w,m));
    -- The code below was to create a minimal set of generators of the defining ideal
    basisA := ncBasis(d-n,A);
-   coeffs := sub(last coefficients(matrix{diffs}, Monomials => basisA),baseA);
+   coeffs := last coefficients(matrix{diffs},Monomials=>basisA,CoefficientRing=>baseA);
    idealGens := ideal flatten entries (basisA*(mingens image coeffs));
    idealGens
 )

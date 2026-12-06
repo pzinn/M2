@@ -147,7 +147,6 @@ bool M2FreeAlgebra::lift(const Ring *R, const ring_elem f1, ring_elem &result) c
   // otherwise return false.
 
   // case: R is the coefficient ring of 'this'.
-  std::cout << "called lift NC case" << std::endl;
   if (R == coefficientRing())
     {
       auto f = reinterpret_cast<const Poly*>(f1.get_Poly());

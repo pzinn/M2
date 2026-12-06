@@ -35,7 +35,8 @@ document {
 	  "x" => {"either a list or sequence of ring variables, 
 	       a list or sequence of integers denoting indices of
 	       ring variables, or a single ring element or integer index.
-	       The default value is: all of the variables"}
+	       The default is all top-level variables. In a free algebra or its
+	       quotient, all generators must be selected."}
 	  },
      Consequences => {
 	  {"Each variable not in the set of variables x is considered a coefficient"}

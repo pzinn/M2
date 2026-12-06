@@ -140,7 +140,8 @@ document {
 	  Variables => List => {
 	       "a list ", TT "v", " of distinct variables of the input ring, or their indices.
 	       By default all top-level variables are used. In a tower, explicitly promote any
-	       selected variable from a lower ring into the input ring."
+	       selected variable from a lower ring into the input ring. In a free algebra or
+	       its quotient, all generators must be selected."
 	       },
 	  Monomials => {"a list of monomials or a matrix with as many rows as ", TT "f",
 	       ". For polynomial rings each column must consist of one monic monomial,
@@ -148,7 +149,8 @@ document {
 	  CoefficientRing => Ring => {
 	       "the input ring or its immediate coefficient ring. For a commutative polynomial
 	       ring, the default is the coefficient ring if exactly the top-level variables are
-	       selected. Otherwise the default is the input ring."
+	       selected. Free algebras and their quotients also default to the coefficient ring.
+	       In other cases the default is the input ring."
 	       }
 	  },
      Outputs => {
