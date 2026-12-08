@@ -183,6 +183,7 @@ find_package(Nauty	2.7.0)
 find_package(Normaliz	3.8.0)
 # TODO: add minimum version checks
 find_package(EAntic	2.0.0 QUIET) # only needed when libnormaliz.so needs it
+find_package(COCOA	QUIET) # only needed when libnormaliz.so needs it
 find_package(MSolve	0.7.0)
 find_package(Frobby	0.9.0)
 find_package(CDDLIB)  # 0.94m?
@@ -422,4 +423,5 @@ if(NORMALIZ_FOUND)
 else()
   unset(HAVE_ENFNORMALIZ CACHE)
   unset(HAVE_NMZ_NAUTY CACHE)
+  unset(HAVE_NMZ_COCOA CACHE)
 endif()

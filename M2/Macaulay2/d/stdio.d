@@ -147,9 +147,9 @@ export lineNumber := 0;
 stdioSource := newvarstring(bufsize);
 export getStdioSource():string := tostring(stdioSource);
 export webAppControlsEnabled := false;
-export webAppInputTag := "";
-export webAppInputEndTag := "";
-export webAppInputDiscardedTag := "";
+export webAppInputTag := string(char(28));
+export webAppInputEndTag := string(char(22));
+export webAppInputDiscardedTag := string(char(31));
 texmacsprompt():string := (
      s := "";
      for i from 1 to interpreterDepth do s = s + "i";
@@ -208,9 +208,6 @@ init():void := (
 	       stdIO.inisatty = true; -- otherwise hangs after first syntax error
 	       stdIO.outisatty = true; -- not so important?
 	       webAppControlsEnabled = true;
-	       webAppInputTag = string(char(28));
-	       webAppInputEndTag = string(char(22));
-	       webAppInputDiscardedTag = string(char(31));
 	       STDERR = 1;
 	       rmfile(stdError);
 	       stdError = newFile(
@@ -921,7 +918,7 @@ export getc(o:file):int := (
 	       e := o.inbuffer.(o.echoindex);
 	       stdIO << e; 
 	       o.echoindex = o.echoindex + 1;
-	       if e == '\n' && webAppControlsEnabled then stdIO << webAppInputEndTag;
+	       if e == '\n' && o.promptq && webAppControlsEnabled then stdIO << webAppInputEndTag;
      	       e != '\n'
 	       )
 	  do nothing;
