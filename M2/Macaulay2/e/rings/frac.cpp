@@ -116,9 +116,8 @@ bool FractionField::simplify_unit_denominator(frac_elem *f) const
     }
   else
     {
-      // Other invert implementations may report an error for a nonunit.
-      if (!R_->is_unit(f->denom)) return false;
-      denom_inverse = R_->invert(f->denom);
+      if (!R_->is_unit(f->denom)) return false; // for polynomial rings, test with is_unit first
+      denom_inverse = R_->invert(f->denom); // because invert throws an error for noninvertible elements
     }
 
   ring_elem numer = R_->mult(f->numer, denom_inverse);
