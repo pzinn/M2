@@ -14,7 +14,8 @@ use expr;
 
 export flushToken(f:TokenFile):void := (
      o := f.posFile.file;
-     discarded := webAppControlsEnabled && o == stdIO && o.inindex < o.insize;
+     -- The browser has already seen the rest of the echoed line.
+     discarded := webAppControlsEnabled && o == stdIO && o.echoindex < o.insize;
      f.nexttoken = NULL;
      flushInput(f.posFile);
      if discarded then stdIO << webAppInputDiscardedTag << flush;

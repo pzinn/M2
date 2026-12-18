@@ -22,6 +22,21 @@ assert match("\\A" | ascii 19 | ascii 19 | "Macaulay2, version ", output)
 assert(#select(ascii output, c -> c == 31) == 1)
 assert not match("droppedInputRan", output)
 
+-- A syntax error on the last line only discards already echoed input.
+assert not member(31, ascii runWebApp "1 + )\n")
+assert not member(31, ascii runWebApp "1 + ) + 3\n")
+
+-- read still returns the line with echo off, without replaying it on setEcho.
+output = runWebApp ///(clearEcho stdio; s = read "hidden: "; setEcho stdio;)
+hiddenMarker
+if s =!= ("hidden" | "Marker") then exit 1
+(t = read "shown: ";)
+visibleMarker
+exit 0
+///
+assert not match("hiddenMarker", output)
+assert match(regexQuote (ascii 28 | "visibleMarker\n" | ascii 22), output)
+
 -- An unmatched closer does not discard stdin, nor does an error in input.
 scriptFile << "81+1;\n1 + )\n" << close
 rawFile << "raw echo\n" << close

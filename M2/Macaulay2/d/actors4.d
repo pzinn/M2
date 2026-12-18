@@ -860,7 +860,7 @@ readIO(msg:string):Expr := (
      when r
      is e:errmsg do buildErrorPacket(e.message)
      is s:stringCell do (
-	  if webAppControlsEnabled then stdIO << webAppInputTag << s.v << newline << webAppInputEndTag << flush;
+	  if webAppControlsEnabled && oldecho then stdIO << webAppInputTag << s.v << newline << webAppInputEndTag << flush;
 	  Expr(s))
 );
 

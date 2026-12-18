@@ -133,7 +133,6 @@ if firstTime then (
 
      TeXmacsBegin = ascii 2;
      TeXmacsEnd   = ascii 5;
-     webAppCellTag = ascii 19;
 
      close = new Manipulator from close;
      closeIn = new Manipulator from closeIn;
